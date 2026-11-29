@@ -1,5 +1,9 @@
 from __future__ import annotations
 
+from collections import Counter
+
+import pytest
+
 import marnwick.navigation as navigation_module
 from marnwick.navigation import ImageNavigator, build_random_order, shuffled_items
 
@@ -19,6 +23,26 @@ def test_random_navigator_previous_returns_actual_prior_image() -> None:
     assert first == "b"
     assert navigator.previous() == first
     assert navigator.next() == second
+
+
+def test_random_order_preserves_duplicate_paths() -> None:
+    items = ["a.jpg", "b.jpg", "a.jpg", "c.jpg", "b.jpg"]
+    original = items.copy()
+
+    order = build_random_order(items, "b.jpg", seed=7)
+    repeated = build_random_order(items, "b.jpg", seed=7)
+
+    assert order[0] == "b.jpg"
+    assert Counter(order) == Counter(original)
+    assert order == repeated
+    assert order is not items
+    assert order is not repeated
+    assert items == original
+
+
+def test_random_order_rejects_missing_selected_path() -> None:
+    with pytest.raises(ValueError, match="^start_item must be present in items$"):
+        build_random_order(["a.jpg", "a.jpg"], "b.jpg", seed=7)
 
 
 def test_unseeded_shuffle_uses_a_fresh_system_random_source(monkeypatch) -> None:

@@ -15,10 +15,13 @@ def shuffled_items(items: Sequence[str], seed: int | None = None) -> list[str]:
 
 
 def build_random_order(items: Sequence[str], start_item: str, seed: int | None = None) -> list[str]:
-    if start_item not in items:
-        raise ValueError("start_item must be present in items")
-    remaining = [item for item in items if item != start_item]
-    return [start_item, *shuffled_items(remaining, seed)]
+    remaining = list(items)
+    try:
+        start_index = remaining.index(start_item)
+    except ValueError:
+        raise ValueError("start_item must be present in items") from None
+    selected = remaining.pop(start_index)
+    return [selected, *shuffled_items(remaining, seed)]
 
 
 @dataclass(slots=True)
